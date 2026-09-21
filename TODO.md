@@ -237,6 +237,11 @@ i kolejnością tłumaczenia bez powtarzania ustawień.
 - [ ] `idioms-local.yaml` — własne reguły użytkownika, czytane po rdzeniowych
 - [ ] Twarda zasada: preferencje użytkownika nigdy nie awansują do idiomów rdzeniowych
 
+### task/26-graf-wiedzy
+
+- [x] `knowledge-graph/`: Neo4j w Dockerze z grafem reguł skopiowanym z `manim_test`
+      (`seed.cypher`), gotowe zapytania (`queries.cypher`, `ask.sh`) i instrukcja
+
 ## Etapy dalsze
 
 Numeracja zadań rusza dalej, gdy etap 1B jest zamknięty. Zakres wg `roadmap.md`:
