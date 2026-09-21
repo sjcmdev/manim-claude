@@ -240,7 +240,7 @@ i kolejnością tłumaczenia bez powtarzania ustawień.
 ### task/26-graf-wiedzy
 
 - [x] `knowledge-graph/`: Neo4j w Dockerze z grafem reguł skopiowanym z `manim_test`
-      (`seed.cypher`), gotowe zapytania (`queries.cypher`, `ask.sh`) i instrukcja
+      (`seed.cypher`), gotowe zapytania (`queries.cypher`, `ask.sh`), `init.sh` i instrukcja
 
 ## Etapy dalsze
 
