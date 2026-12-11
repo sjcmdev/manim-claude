@@ -1,0 +1,40 @@
+# Neo4j z grafem reguł Manima. Instrukcja: knowledge-graph/README.md.
+#
+# Wolumen nie przechowuje nic cennego: każde `up` czyści bazę i ładuje seed.cypher od nowa.
+# Uwierzytelnianie jest wyłączone, bo oba porty słuchają tylko na loopbacku.
+name: manim-claude-kg
+services:
+  neo4j:
+    image: neo4j:5.26.27-community@sha256:937fbd163e302a5751dd329b719c1b05e2a4293af223d61b1aa17e3dea087709
+    environment:
+      NEO4J_AUTH: none
+      NEO4J_server_memory_heap_max__size: 1G
+    ports:
+      - "127.0.0.1:${KG_HTTP_PORT:-7474}:7474"
+      - "127.0.0.1:${KG_BOLT_PORT:-7687}:7687"
+    volumes:
+      - kg_data:/data
+    healthcheck:
+      test: ["CMD", "cypher-shell", "-a", "bolt://localhost:7687", "RETURN 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  seed:
+    image: neo4j:5.26.27-community@sha256:937fbd163e302a5751dd329b719c1b05e2a4293af223d61b1aa17e3dea087709
+    depends_on:
+      neo4j:
+        condition: service_healthy
+    volumes:
+      - ./seed.cypher:/seed/seed.cypher:ro
+      - ./queries.cypher:/seed/queries.cypher:ro
+    # Zostaje uruchomiony po załadowaniu, żeby `up --wait` czekało na jego healthcheck, a ten
+    # przechodzi dopiero, gdy istnieje znacznik z końca seeda. Bez tego --wait wraca w trakcie ładowania.
+    entrypoint: ["sh", "-c", "cypher-shell -a bolt://neo4j:7687 --non-interactive -f /seed/seed.cypher && exec sleep infinity"]
+    healthcheck:
+      test: ["CMD", "cypher-shell", "-a", "bolt://neo4j:7687", "MATCH (m:Meta {key: 'informant-rules'}) RETURN 1 / count(m)"]
+      interval: 3s
+      timeout: 10s
+      retries: 60
+    restart: "no"
+volumes:
+  kg_data:
